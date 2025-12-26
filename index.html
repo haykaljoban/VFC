@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <!-- Favicon -->
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon.png">
+
+  <title>Venture Founders Club (VFC) — Private Capital Community</title>
+  <meta name="description" content="Venture Founders Club (VFC) is a private, trust-based community for leaders behind capital allocation institutions." />
+
+  <!-- Tailwind CSS (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons (CDN) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root{
+      --bg0:#05070c;
+      --bg1:#070b14;
+
+      --text:#e9edf6;
+      --muted:rgba(233,237,246,.72);
+
+      /* Elegant neon palette (restrained) */
+      --c0: rgba(110,230,255,.55);  /* cyan highlight */
+      --c1: rgba(170,140,255,.40);  /* violet accent */
+      --c2: rgba(168,198,255,.32);  /* ice */
+
+      --stroke: rgba(255,255,255,.10);
+
+      --glassA: rgba(255,255,255,.060);
+      --glassB: rgba(255,255,255,.024);
+
+      --shadowHard: 0 24px 90px rgba(0,0,0,.62);
+      --shadowSoft: 0 14px 46px rgba(0,0,0,.46);
+
+      /* Glow tuned to be elegant */
+      --glowWide: 0 0 80px rgba(110,230,255,.08), 0 0 120px rgba(170,140,255,.06);
+      --glowTight: 0 0 28px rgba(110,230,255,.10), 0 0 46px rgba(170,140,255,.08);
+      --glowEdge: 0 0 18px rgba(110,230,255,.10);
+    }
+
+    html{ scroll-behavior:smooth; }
+    body{
+      margin:0;
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      letter-spacing:.2px;
+      background:
+        radial-gradient(1200px 900px at 18% 8%, rgba(110,230,255,.12), transparent 62%),
+        radial-gradient(1050px 850px at 82% 12%, rgba(170,140,255,.10), transparent 64%),
+        radial-gradient(720px 560px at 55% 60%, rgba(168,198,255,.06), transparent 64%),
+        linear-gradient(180deg, var(--bg0), var(--bg1) 45%, var(--bg0));
+      overflow-x:hidden;
+    }
+
+    /* =========================
+       FINANCE MOTIFS (ELEGANT)
+       ========================= */
+
+    /* Subtle “market tape / ticker” */
+    .ticker-wrap{
+      position:absolute;
+      left:0; right:0; top:78px;
+      height: 38px;
+      z-index: 5;
+      pointer-events:none;
+      overflow:hidden;
+      border-top: 1px solid rgba(255,255,255,.06);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      background: rgba(7,10,18,.38);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      mask-image: linear-gradient(90deg, transparent, rgba(0,0,0,1) 10%, rgba(0,0,0,1) 90%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0,0,0,1) 10%, rgba(0,0,0,1) 90%, transparent);
+    }
+    .ticker{
+      display:flex;
+      align-items:center;
+      gap: 18px;
+      height: 38px;
+      white-space:nowrap;
+      will-change: transform;
+      animation: tickerMove 22s linear infinite;
+      opacity:.82;
+    }
+    .ticker span{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-size: 12px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: rgba(233,237,246,.72);
+    }
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+      box-shadow: 0 10px 24px rgba(0,0,0,.28);
+    }
+    .dot{
+      width: 7px; height: 7px;
+      border-radius: 999px;
+      background: rgba(110,230,255,.60);
+      box-shadow: 0 0 14px rgba(110,230,255,.25);
+    }
+    .dot.v{ background: rgba(170,140,255,.52); box-shadow: 0 0 14px rgba(170,140,255,.20); }
+    .dot.g{ background: rgba(140,255,210,.45); box-shadow: 0 0 14px rgba(140,255,210,.18); }
+
+    @keyframes tickerMove{
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* Candlestick pattern (very low opacity, only in hero) */
+    .candles{
+      position:absolute;
+      inset:0;
+      z-index:0;
+      pointer-events:none;
+      opacity:.55;
+      -webkit-mask-image: radial-gradient(ellipse at 42% 18%, rgba(0,0,0,1) 0%, rgba(0,0,0,.70) 35%, rgba(0,0,0,0) 72%);
+      mask-image: radial-gradient(ellipse at 42% 18%, rgba(0,0,0,1) 0%, rgba(0,0,0,.70) 35%, rgba(0,0,0,0) 72%);
+    }
+    .candles::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(110,230,255,.09) 0 2px,
+          transparent 2px 18px
+        );
+      opacity:.12;
+      filter: blur(.1px);
+    }
+    .candles::after{
+      content:"";
+      position:absolute; inset:-2px;
+      /* wicks + bodies approximation */
+      background:
+        repeating-linear-gradient(
+          90deg,
+          transparent 0 14px,
+          rgba(255,255,255,.06) 14px 15px,
+          transparent 15px 28px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          transparent 0 22px,
+          rgba(170,140,255,.10) 22px 26px,
+          transparent 26px 44px
+        );
+      opacity:.18;
+      filter: blur(.2px);
+    }
+
+    /* Micro “orderbook dots” (subtle) */
+    .orderbook{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+      opacity:.6;
+      -webkit-mask-image: radial-gradient(ellipse at 70% 16%, rgba(0,0,0,1) 0%, rgba(0,0,0,.75) 34%, rgba(0,0,0,0) 70%);
+      mask-image: radial-gradient(ellipse at 70% 16%, rgba(0,0,0,1) 0%, rgba(0,0,0,.75) 34%, rgba(0,0,0,0) 70%);
+    }
+    .orderbook::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(circle, rgba(110,230,255,.12) 1px, transparent 1.6px);
+      background-size: 18px 18px;
+      opacity:.24;
+      filter: blur(.12px);
+    }
+    .orderbook::after{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        linear-gradient(115deg, transparent 0 46%, rgba(110,230,255,.09) 50%, transparent 54%),
+        linear-gradient(65deg, transparent 0 44%, rgba(170,140,255,.07) 50%, transparent 56%);
+      opacity:.22;
+      filter: blur(.4px);
+    }
+
+    /* Animated “price line” SVG container */
+    .price-line{
+      position:absolute;
+      right:-40px;
+      top: 110px;
+      width: 520px;
+      height: 220px;
+      pointer-events:none;
+      z-index:0;
+      opacity:.75;
+      filter: drop-shadow(0 0 26px rgba(110,230,255,.10));
+      -webkit-mask-image: radial-gradient(ellipse at 50% 40%, rgba(0,0,0,1) 0%, rgba(0,0,0,.85) 40%, rgba(0,0,0,0) 78%);
+      mask-image: radial-gradient(ellipse at 50% 40%, rgba(0,0,0,1) 0%, rgba(0,0,0,.85) 40%, rgba(0,0,0,0) 78%);
+    }
+    .dash{
+      stroke-dasharray: 560;
+      stroke-dashoffset: 560;
+      animation: draw 2.8s ease-out forwards;
+    }
+    .pulse{
+      animation: pulse 2.4s ease-in-out infinite;
+      transform-origin: center;
+    }
+    @keyframes draw{
+      to{ stroke-dashoffset: 0; }
+    }
+    @keyframes pulse{
+      0%,100%{ opacity:.55; }
+      50%{ opacity:1; }
+    }
+
+    /* Existing subtle grid */
+    .data-motif{ position:absolute; inset:0; pointer-events:none; z-index:0; opacity:.85; }
+    .data-motif::before{
+      content:""; position:absolute; inset:-2px;
+      background:
+        linear-gradient(to right, rgba(255,255,255,.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,.040) 1px, transparent 1px);
+      background-size:72px 72px;
+      -webkit-mask-image: radial-gradient(ellipse at 40% 18%, rgba(0,0,0,1) 0%, rgba(0,0,0,.72) 36%, rgba(0,0,0,0) 74%);
+      mask-image: radial-gradient(ellipse at 40% 18%, rgba(0,0,0,1) 0%, rgba(0,0,0,.72) 36%, rgba(0,0,0,0) 74%);
+      opacity:.50;
+    }
+    .data-motif::after{
+      content:""; position:absolute; inset:-2px;
+      background:
+        linear-gradient(115deg, transparent 0 46%, rgba(110,230,255,.10) 50%, transparent 54%),
+        linear-gradient(65deg, transparent 0 44%, rgba(170,140,255,.08) 50%, transparent 56%),
+        repeating-linear-gradient(to bottom, rgba(255,255,255,.03) 0 1px, transparent 1px 12px);
+      -webkit-mask-image: radial-gradient(ellipse at 60% 10%, rgba(0,0,0,1) 0%, rgba(0,0,0,.75) 36%, rgba(0,0,0,0) 70%);
+      mask-image: radial-gradient(ellipse at 60% 10%, rgba(0,0,0,1) 0%, rgba(0,0,0,.75) 36%, rgba(0,0,0,0) 70%);
+      opacity:.42;
+      filter: blur(.35px);
+    }
+
+    /* Elegant orbs */
+    .orb{
+      position:absolute;
+      width: 520px; height: 520px;
+      border-radius: 999px;
+      filter: blur(72px);
+      opacity: .38;
+      pointer-events:none;
+      z-index:0;
+      mix-blend-mode: screen;
+    }
+    .orb.a{ background: radial-gradient(circle at 30% 30%, rgba(110,230,255,.32), transparent 64%); top: -260px; left: -180px; }
+    .orb.b{ background: radial-gradient(circle at 30% 30%, rgba(170,140,255,.26), transparent 66%); top: -240px; right: -200px; }
+    .orb.c{
+      width: 640px; height: 640px;
+      background: radial-gradient(circle at 40% 35%, rgba(168,198,255,.16), transparent 70%);
+      bottom: -360px; left: 18%;
+      opacity:.25;
+      filter: blur(90px);
+    }
+
+    /* Premium glass */
+    .neo-surface{
+      position: relative;
+      isolation: isolate;
+      background:
+        radial-gradient(900px 420px at 18% 16%, rgba(110,230,255,.06), transparent 60%),
+        radial-gradient(900px 420px at 84% 10%, rgba(170,140,255,.05), transparent 62%),
+        linear-gradient(180deg, var(--glassA), var(--glassB));
+      border: 1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadowHard), var(--glowWide);
+      overflow:hidden;
+    }
+    .neo-surface::before{
+      content:"";
+      position:absolute; inset:-1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(110,230,255,.38), rgba(168,198,255,.16), rgba(170,140,255,.32));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: .46;
+      z-index: -1;
+      pointer-events:none;
+    }
+    .neo-surface::after{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        radial-gradient(1200px 420px at 12% 0%, rgba(255,255,255,.05), transparent 58%),
+        linear-gradient(110deg, transparent 38%, rgba(255,255,255,.04) 50%, transparent 64%);
+      opacity:.26;
+      pointer-events:none;
+      mix-blend-mode: screen;
+    }
+
+    .neo-card{
+      position: relative;
+      isolation:isolate;
+      background:
+        radial-gradient(700px 280px at 14% 18%, rgba(110,230,255,.055), transparent 62%),
+        radial-gradient(700px 280px at 86% 10%, rgba(170,140,255,.045), transparent 65%),
+        linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.024));
+      border: 1px solid rgba(168,198,255,.12);
+      box-shadow: var(--shadowSoft);
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+      overflow:hidden;
+    }
+    .neo-card:hover{
+      transform: translateY(-3px);
+      border-color: rgba(110,230,255,.22);
+      box-shadow: 0 18px 58px rgba(0,0,0,.52), 0 0 28px rgba(110,230,255,.08);
+    }
+
+    /* Sticky nav */
+    .nav-blur{
+      background: rgba(7,10,18,.64);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .nav-link{
+      color: rgba(233,237,246,.78);
+      position: relative;
+      transition: color .18s ease;
+    }
+    .nav-link:hover, .nav-link:focus{ color: rgba(243,246,251,1); }
+    .nav-link::after{
+      content:"";
+      position:absolute;
+      left: .35rem; right: .35rem; bottom: -.38rem;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(110,230,255,.55), rgba(170,140,255,.42), transparent);
+      opacity: 0;
+      transform: translateY(3px);
+      transition: opacity .22s ease, transform .22s ease;
+    }
+    .nav-link:hover::after, .nav-link:focus::after{ opacity:.95; transform: translateY(0); }
+
+    /* Icon chip */
+    .icon-chip{
+      width: 46px; height: 46px;
+      border-radius: 15px;
+      background: rgba(110,230,255,.055);
+      border: 1px solid rgba(110,230,255,.14);
+      display:grid; place-items:center;
+      box-shadow: 0 12px 30px rgba(0,0,0,.30);
+      flex: 0 0 auto;
+    }
+    .icon-chip svg{ width: 20px; height: 20px; color: rgba(233,237,246,.92); opacity: .95; }
+
+    /* Buttons */
+    .btn-premium{
+      border: 1px solid rgba(110,230,255,.34);
+      background:
+        radial-gradient(160px 70px at 18% 30%, rgba(110,230,255,.18), transparent 62%),
+        linear-gradient(180deg, rgba(110,230,255,.12), rgba(170,140,255,.06));
+      color: rgba(243,246,251,1);
+      box-shadow: 0 14px 34px rgba(0,0,0,.42), var(--glowTight);
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-premium:hover{
+      transform: translateY(-1px);
+      border-color: rgba(110,230,255,.52);
+      box-shadow: 0 18px 48px rgba(0,0,0,.55), 0 0 44px rgba(110,230,255,.10);
+    }
+    .btn-premium::after{
+      content:"";
+      position:absolute;
+      inset:-60%;
+      background: linear-gradient(110deg, transparent 42%, rgba(255,255,255,.14) 50%, transparent 58%);
+      transform: translateX(-52%) rotate(10deg);
+      transition: transform .70s ease;
+      pointer-events:none;
+      opacity:.8;
+    }
+    .btn-premium:hover::after{ transform: translateX(55%) rotate(10deg); }
+
+    .btn-ghost{
+      border: 1px solid rgba(168,198,255,.16);
+      background: rgba(255,255,255,.03);
+      color: rgba(233,237,246,.92);
+      transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
+    }
+    .btn-ghost:hover{
+      transform: translateY(-1px);
+      border-color: rgba(110,230,255,.22);
+      background: rgba(255,255,255,.05);
+      box-shadow: 0 0 22px rgba(110,230,255,.06);
+      color: rgba(243,246,251,1);
+    }
+
+    /* Language switch */
+    .lang-pill{
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      color: rgba(233,237,246,.86);
+      transition: background .16s ease, border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+    }
+    .lang-pill:hover{
+      background: rgba(255,255,255,.06);
+      border-color: rgba(110,230,255,.22);
+      transform: translateY(-1px);
+      box-shadow: var(--glowEdge);
+    }
+    .lang-pill[aria-pressed="true"]{
+      border-color: rgba(110,230,255,.52);
+      background:
+        radial-gradient(140px 60px at 20% 30%, rgba(110,230,255,.14), transparent 62%),
+        linear-gradient(180deg, rgba(110,230,255,.10), rgba(170,140,255,.05));
+      color: rgba(243,246,251,1);
+      box-shadow: 0 0 18px rgba(110,230,255,.08);
+    }
+
+    /* QR frame */
+    .qr-frame{
+      position: relative;
+      isolation:isolate;
+      border-radius: 22px;
+      background:
+        radial-gradient(840px 340px at 22% 18%, rgba(110,230,255,.10), transparent 62%),
+        radial-gradient(840px 340px at 82% 12%, rgba(170,140,255,.08), transparent 64%),
+        linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.024));
+      border: 1px solid rgba(110,230,255,.26);
+      box-shadow: 0 22px 74px rgba(0,0,0,.58), 0 0 52px rgba(110,230,255,.08);
+      padding: 18px;
+      overflow:hidden;
+    }
+    .qr-frame::before{
+      content:"";
+      position:absolute; inset:-70px;
+      background:
+        radial-gradient(circle at 26% 26%, rgba(110,230,255,.18), transparent 62%),
+        radial-gradient(circle at 74% 16%, rgba(170,140,255,.12), transparent 64%),
+        radial-gradient(circle at 58% 82%, rgba(168,198,255,.08), transparent 64%);
+      filter: blur(14px);
+      opacity: .72;
+      pointer-events:none;
+      z-index:0;
+    }
+    .qr-img{
+      position: relative;
+      z-index: 1;
+      width: min(340px, 100%);
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 14px;
+      background: #fff;
+      padding: 10px;
+      box-shadow: 0 16px 40px rgba(0,0,0,.36);
+    }
+
+    /* Reveal */
+    .reveal{ opacity:0; transform: translateY(10px); transition: opacity .65s ease, transform .65s ease; }
+    .reveal.is-visible{ opacity:1; transform: translateY(0); }
+
+    /* i18n */
+    [data-i18n]{ display:none; }
+    html[data-lang="en"] [data-i18n="en"]{ display:inline; }
+    html[data-lang="id"] [data-i18n="id"]{ display:inline; }
+    html[data-lang="en"] [data-i18n-block="en"]{ display:block; }
+    html[data-lang="id"] [data-i18n-block="id"]{ display:block; }
+    [data-i18n-block]{ display:none; }
+
+    /* Focus */
+    a:focus-visible, button:focus-visible{
+      outline: 2px solid rgba(110,230,255,.45);
+      outline-offset: 3px;
+      border-radius: 12px;
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .ticker{ animation: none !important; }
+      .dash{ animation: none !important; }
+      .pulse{ animation: none !important; }
+      .btn-premium::after{ transition:none !important; }
+    }
+  </style>
+
+  <script>
+    tailwind.config = { theme: { extend: { maxWidth: { 'container': '1180px' } } } };
+  </script>
+</head>
+
+<body>
+  <!-- NAVBAR -->
+  <header class="nav-blur fixed top-0 inset-x-0 z-50">
+    <div class="mx-auto max-w-container px-4 sm:px-6">
+      <div class="flex h-[78px] items-center justify-between gap-3">
+        <a href="#top" class="flex items-center gap-3" aria-label="VFC Home">
+          <img src="./assets/vfc-logo.png" alt="Venture Founders Club (VFC) logo" class="h-11 sm:h-12 lg:h-14 w-auto" />
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-1">
+          <a class="nav-link px-3 py-2 text-sm font-medium tracking-wide" href="#about">
+            <span data-i18n="en">About</span><span data-i18n="id">Tentang</span>
+          </a>
+          <a class="nav-link px-3 py-2 text-sm font-medium tracking-wide" href="#for">
+            <span data-i18n="en">Who It’s For</span><span data-i18n="id">Untuk Siapa</span>
+          </a>
+          <a class="nav-link px-3 py-2 text-sm font-medium tracking-wide" href="#experience">
+            <span data-i18n="en">Member Experience</span><span data-i18n="id">Pengalaman Anggota</span>
+          </a>
+          <a class="nav-link px-3 py-2 text-sm font-medium tracking-wide" href="#principles">
+            <span data-i18n="en">Principles</span><span data-i18n="id">Prinsip</span>
+          </a>
+          <a class="nav-link px-3 py-2 text-sm font-medium tracking-wide" href="#membership">
+            <span data-i18n="en">Membership</span><span data-i18n="id">Keanggotaan</span>
+          </a>
+          <a class="nav-link px-3 py-2 text-sm font-medium tracking-wide" href="#contact">
+            <span data-i18n="en">Contact</span><span data-i18n="id">Kontak</span>
+          </a>
+
+          <div class="ml-2 flex items-center gap-2">
+            <button id="langEn" class="lang-pill rounded-full px-3 py-2 text-xs font-semibold tracking-wide" type="button" aria-pressed="true">EN</button>
+            <button id="langId" class="lang-pill rounded-full px-3 py-2 text-xs font-semibold tracking-wide" type="button" aria-pressed="false">ID</button>
+
+            <a href="#membership" class="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold btn-premium">
+              <i data-lucide="arrow-right" class="mr-2"></i>
+              <span data-i18n="en">Register</span><span data-i18n="id">Daftar</span>
+            </a>
+          </div>
+        </nav>
+
+        <div class="lg:hidden flex items-center gap-2">
+          <button id="langToggleMobile" class="lang-pill rounded-full px-3 py-2 text-xs font-semibold tracking-wide" type="button" aria-pressed="false" title="Switch language">
+            <span data-i18n="en">EN</span><span data-i18n="id">ID</span>
+          </button>
+
+          <button id="menuBtn"
+            class="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-white/90 hover:bg-white/10"
+            aria-label="Open menu" aria-expanded="false">
+            <span class="inline-flex items-center gap-2">
+              <i data-lucide="menu"></i> <span data-i18n="en">Menu</span><span data-i18n="id">Menu</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobileMenu" class="lg:hidden hidden pb-4">
+        <div class="rounded-2xl border border-white/10 bg-black/20 backdrop-blur-md p-3">
+          <div class="grid gap-1">
+            <a class="nav-link rounded-xl px-3 py-2 text-sm font-medium" href="#about">
+              <span data-i18n="en">About</span><span data-i18n="id">Tentang</span>
+            </a>
+            <a class="nav-link rounded-xl px-3 py-2 text-sm font-medium" href="#for">
+              <span data-i18n="en">Who It’s For</span><span data-i18n="id">Untuk Siapa</span>
+            </a>
+            <a class="nav-link rounded-xl px-3 py-2 text-sm font-medium" href="#experience">
+              <span data-i18n="en">Member Experience</span><span data-i18n="id">Pengalaman Anggota</span>
+            </a>
+            <a class="nav-link rounded-xl px-3 py-2 text-sm font-medium" href="#principles">
+              <span data-i18n="en">Principles</span><span data-i18n="id">Prinsip</span>
+            </a>
+            <a class="nav-link rounded-xl px-3 py-2 text-sm font-medium" href="#membership">
+              <span data-i18n="en">Membership</span><span data-i18n="id">Keanggotaan</span>
+            </a>
+            <a class="nav-link rounded-xl px-3 py-2 text-sm font-medium" href="#contact">
+              <span data-i18n="en">Contact</span><span data-i18n="id">Kontak</span>
+            </a>
+
+            <a href="#membership" class="mt-2 inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold btn-premium">
+              <i data-lucide="arrow-right" class="mr-2"></i>
+              <span data-i18n="en">Register</span><span data-i18n="id">Daftar</span>
+            </a>
+
+            <div class="mt-2 text-center text-xs text-white/55">
+              <span data-i18n="en">Language: English / Indonesian</span>
+              <span data-i18n="id">Bahasa: Inggris / Indonesia</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MARKET TICKER (FINANCE FEEL) -->
+  <div class="ticker-wrap" aria-hidden="true">
+    <!-- duplicated content in one row to create seamless loop -->
+    <div class="ticker">
+      <span class="chip"><span class="dot"></span> ALLOCATION <span class="text-white/35">•</span> DISCIPLINE <span class="text-white/35">•</span> DUE DILIGENCE</span>
+      <span class="chip"><span class="dot v"></span> PRIVATE MARKETS <span class="text-white/35">•</span> VENTURE <span class="text-white/35">•</span> CREDIT</span>
+      <span class="chip"><span class="dot g"></span> RISK <span class="text-white/35">•</span> GOVERNANCE <span class="text-white/35">•</span> LONG HORIZON</span>
+      <span class="chip"><span class="dot"></span> FUNDS <span class="text-white/35">•</span> FAMILY OFFICES <span class="text-white/35">•</span> SWF</span>
+
+      <span class="chip"><span class="dot"></span> ALLOCATION <span class="text-white/35">•</span> DISCIPLINE <span class="text-white/35">•</span> DUE DILIGENCE</span>
+      <span class="chip"><span class="dot v"></span> PRIVATE MARKETS <span class="text-white/35">•</span> VENTURE <span class="text-white/35">•</span> CREDIT</span>
+      <span class="chip"><span class="dot g"></span> RISK <span class="text-white/35">•</span> GOVERNANCE <span class="text-white/35">•</span> LONG HORIZON</span>
+      <span class="chip"><span class="dot"></span> FUNDS <span class="text-white/35">•</span> FAMILY OFFICES <span class="text-white/35">•</span> SWF</span>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <main id="top" class="relative pt-[130px]">
+    <section class="relative min-h-[calc(100vh-78px)] flex items-center overflow-hidden py-16">
+      <div class="data-motif" aria-hidden="true"></div>
+      <div class="candles" aria-hidden="true"></div>
+      <div class="orderbook" aria-hidden="true"></div>
+
+      <div class="orb a" aria-hidden="true"></div>
+      <div class="orb b" aria-hidden="true"></div>
+      <div class="orb c" aria-hidden="true"></div>
+
+      <!-- Animated price line (finance vibe, elegant) -->
+      <div class="price-line" aria-hidden="true">
+        <svg viewBox="0 0 520 220" width="520" height="220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 160 C70 120, 120 180, 175 140 C220 110, 255 130, 300 92 C345 54, 395 88, 430 62 C460 42, 488 58, 510 30"
+                stroke="rgba(110,230,255,.38)" stroke-width="2.2" class="dash"/>
+          <path d="M10 160 C70 120, 120 180, 175 140 C220 110, 255 130, 300 92 C345 54, 395 88, 430 62 C460 42, 488 58, 510 30"
+                stroke="rgba(170,140,255,.22)" stroke-width="6" opacity=".22" />
+          <circle cx="510" cy="30" r="5.5" fill="rgba(110,230,255,.55)" class="pulse"/>
+          <circle cx="510" cy="30" r="12" fill="rgba(110,230,255,.18)" class="pulse"/>
+        </svg>
+      </div>
+
+      <div class="mx-auto max-w-container px-4 sm:px-6 relative z-10">
+        <div class="grid gap-6 lg:grid-cols-12 items-center">
+          <div class="lg:col-span-7">
+            <div class="neo-surface reveal rounded-[26px] p-6 sm:p-8">
+              <div class="flex items-center justify-between flex-wrap gap-3">
+                <div class="text-[12px] font-extrabold tracking-[0.22em] uppercase text-white/80 inline-flex items-center gap-2">
+                  <i data-lucide="sparkles"></i>
+                  Venture Founders Club
+                </div>
+                <img src="./assets/vfc-logo.png" alt="VFC logo (hero)" class="h-12 sm:h-14 w-auto opacity-95 drop-shadow" />
+              </div>
+
+              <h1 class="mt-3 text-white font-bold leading-[1.06] tracking-tight text-4xl sm:text-5xl">
+                <span data-i18n="en">A Private Circle for Leaders Behind Capital</span>
+                <span data-i18n="id">Lingkaran Privat untuk Pemimpin di Balik Kapital</span>
+              </h1>
+
+              <p class="mt-4 text-white/70 leading-relaxed text-[1.05rem] max-w-[60ch]">
+                <span data-i18n="en">A trust-based community for decision-makers across venture capital, hedge funds, family offices, sovereign wealth funds, angel investors, and fund managers.</span>
+                <span data-i18n="id">Komunitas berbasis kepercayaan untuk pengambil keputusan di venture capital, hedge fund, family office, sovereign wealth fund, angel investor, dan fund manager.</span>
+              </p>
+
+              <div class="mt-6 flex flex-wrap gap-2">
+                <a href="#membership" class="inline-flex items-center rounded-full px-5 py-3 text-sm font-semibold btn-premium">
+                  <i data-lucide="shield-check" class="mr-2"></i>
+                  <span data-i18n="en">Register for Membership</span><span data-i18n="id">Daftar Keanggotaan</span>
+                </a>
+                <a href="#about" class="inline-flex items-center rounded-full px-5 py-3 text-sm font-semibold btn-ghost">
+                  <i data-lucide="info" class="mr-2"></i>
+                  <span data-i18n="en">Learn More</span><span data-i18n="id">Pelajari Lebih Lanjut</span>
+                </a>
+              </div>
+
+              <div class="my-6 h-px bg-gradient-to-r from-transparent via-[rgba(110,230,255,.35)] to-transparent opacity-85"></div>
+
+              <div class="grid gap-4 sm:grid-cols-3">
+                <div class="flex gap-3 items-start">
+                  <div class="icon-chip" aria-hidden="true"><i data-lucide="user-check"></i></div>
+                  <div>
+                    <div class="font-semibold text-white/90">
+                      <span data-i18n="en">Curated access</span><span data-i18n="id">Akses terkurasi</span>
+                    </div>
+                    <div class="text-sm text-white/65 leading-relaxed">
+                      <span data-i18n="en">Reviewed registration, discretion-first participation.</span>
+                      <span data-i18n="id">Pendaftaran ditinjau, partisipasi mengutamakan diskresi.</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex gap-3 items-start">
+                  <div class="icon-chip" aria-hidden="true"><i data-lucide="lock"></i></div>
+                  <div>
+                    <div class="font-semibold text-white/90">
+                      <span data-i18n="en">Off-record</span><span data-i18n="id">Off-record</span>
+                    </div>
+                    <div class="text-sm text-white/65 leading-relaxed">
+                      <span data-i18n="en">Institutional tone, relationship-driven dialogue.</span>
+                      <span data-i18n="id">Nuansa institusional, dialog berbasis relasi.</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex gap-3 items-start">
+                  <div class="icon-chip" aria-hidden="true"><i data-lucide="trending-up"></i></div>
+                  <div>
+                    <div class="font-semibold text-white/90">
+                      <span data-i18n="en">Long-term</span><span data-i18n="id">Jangka panjang</span>
+                    </div>
+                    <div class="text-sm text-white/65 leading-relaxed">
+                      <span data-i18n="en">Aligned to durable value and trusted networks.</span>
+                      <span data-i18n="id">Selaras pada nilai berkelanjutan dan jaringan tepercaya.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="neo-surface reveal rounded-[26px] p-6 sm:p-8">
+              <div class="text-[12px] font-extrabold tracking-[0.22em] uppercase text-white/80 inline-flex items-center gap-2">
+                <i data-lucide="building-2"></i>
+                <span data-i18n="en">Positioning</span><span data-i18n="id">Posisi</span>
+              </div>
+              <div class="my-4 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+
+              <p class="text-white/70 leading-relaxed">
+                <span data-i18n="en">Venture Founders Club (VFC) is designed for principals and decision-makers behind capital allocation institutions. Membership is selective. Registration is reviewed and does not guarantee acceptance.</span>
+                <span data-i18n="id">Venture Founders Club (VFC) dirancang untuk principal dan pengambil keputusan di balik institusi alokasi modal. Keanggotaan selektif. Pendaftaran ditinjau dan tidak menjamin penerimaan.</span>
+              </p>
+
+              <div class="mt-6 flex flex-wrap gap-2">
+                <a href="#for" class="inline-flex items-center rounded-full px-5 py-3 text-sm font-semibold btn-ghost">
+                  <i data-lucide="users" class="mr-2"></i>
+                  <span data-i18n="en">View Member Profiles</span><span data-i18n="id">Lihat Profil Anggota</span>
+                </a>
+                <a href="#principles" class="inline-flex items-center rounded-full px-5 py-3 text-sm font-semibold btn-ghost">
+                  <i data-lucide="scale" class="mr-2"></i>
+                  <span data-i18n="en">Our Principles</span><span data-i18n="id">Prinsip Kami</span>
+                </a>
+              </div>
+
+              <div class="mt-6 text-xs text-white/55 leading-relaxed">
+                <span data-i18n="en">Global-first experience. Toggle language anytime.</span>
+                <span data-i18n="id">Pengalaman global-first. Ganti bahasa kapan saja.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="border-y border-white/10 bg-white/[0.02] py-20">
+      <div class="mx-auto max-w-container px-4 sm:px-6">
+        <div class="grid gap-8 lg:grid-cols-12 items-start">
+          <div class="lg:col-span-5 reveal">
+            <h2 class="text-white font-bold tracking-tight text-3xl inline-flex items-center gap-2">
+              <i data-lucide="badge-check"></i>
+              <span data-i18n="en">About VFC</span><span data-i18n="id">Tentang VFC</span>
+            </h2>
+            <p class="mt-4 text-white/70 leading-relaxed max-w-[78ch]">
+              <span data-i18n="en">VFC is a private, trust-based community built for leaders who allocate, steward, and deploy capital. We prioritize discretion, off-record dialogue, and a curated member experience.</span>
+              <span data-i18n="id">VFC adalah komunitas privat berbasis kepercayaan untuk para pemimpin yang mengalokasikan, menjaga, dan menempatkan modal. Kami mengutamakan diskresi, dialog off-record, serta pengalaman anggota yang terkurasi.</span>
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 reveal">
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div class="neo-card rounded-2xl p-5">
+                <div class="flex items-start gap-3">
+                  <div class="icon-chip"><i data-lucide="id-card"></i></div>
+                  <div>
+                    <div class="font-bold text-white/90">
+                      <span data-i18n="en">Private and curated</span><span data-i18n="id">Privat dan terkurasi</span>
+                    </div>
+                    <p class="mt-2 text-white/65 leading-relaxed">
+                      <span data-i18n="en">Access is reviewed to preserve quality, trust, and alignment.</span>
+                      <span data-i18n="id">Akses ditinjau untuk menjaga kualitas, kepercayaan, dan keselarasan.</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="neo-card rounded-2xl p-5">
+                <div class="flex items-start gap-3">
+                  <div class="icon-chip"><i data-lucide="eye-off"></i></div>
+                  <div>
+                    <div class="font-bold text-white/90">
+                      <span data-i18n="en">Discreet by design</span><span data-i18n="id">Diskret sejak desain</span>
+                    </div>
+                    <p class="mt-2 text-white/65 leading-relaxed">
+                      <span data-i18n="en">A calm, institutional environment built for leaders and principals.</span>
+                      <span data-i18n="id">Lingkungan institusional yang tenang untuk para leader dan principal.</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="neo-card rounded-2xl p-5">
+                <div class="flex items-start gap-3">
+                  <div class="icon-chip"><i data-lucide="message-square"></i></div>
+                  <div>
+                    <div class="font-bold text-white/90">
+                      <span data-i18n="en">Off-record dialogue</span><span data-i18n="id">Dialog off-record</span>
+                    </div>
+                    <p class="mt-2 text-white/65 leading-relaxed">
+                      <span data-i18n="en">Focused discussions with respect for confidentiality and context.</span>
+                      <span data-i18n="id">Diskusi terarah dengan menghormati kerahasiaan dan konteks.</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="neo-card rounded-2xl p-5">
+                <div class="flex items-start gap-3">
+                  <div class="icon-chip"><i data-lucide="hourglass"></i></div>
+                  <div>
+                    <div class="font-bold text-white/90">
+                      <span data-i18n="en">Long-term orientation</span><span data-i18n="id">Orientasi jangka panjang</span>
+                    </div>
+                    <p class="mt-2 text-white/65 leading-relaxed">
+                      <span data-i18n="en">Built around durable relationships and compounding value creation.</span>
+                      <span data-i18n="id">Berbasis relasi yang kuat dan penciptaan nilai yang bertumbuh.</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHO IT'S FOR -->
+    <section id="for" class="py-20">
+      <div class="mx-auto max-w-container px-4 sm:px-6">
+        <div class="reveal max-w-2xl">
+          <h2 class="text-white font-bold tracking-tight text-3xl inline-flex items-center gap-2">
+            <i data-lucide="target"></i>
+            <span data-i18n="en">Who It’s For</span><span data-i18n="id">Untuk Siapa</span>
+          </h2>
+          <p class="mt-4 text-white/70 leading-relaxed">
+            <span data-i18n="en">VFC is intended for founders, principals, and decision-makers responsible for capital allocation and investment strategy.</span>
+            <span data-i18n="id">VFC ditujukan untuk founder, principal, dan pengambil keputusan yang bertanggung jawab atas alokasi modal dan strategi investasi.</span>
+          </p>
+        </div>
+
+        <div class="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="neo-card reveal rounded-2xl p-5">
+            <div class="flex items-start gap-3">
+              <div class="icon-chip"><i data-lucide="briefcase"></i></div>
+              <div>
+                <div class="font-bold text-white/90"><span data-i18n="en">VC Partners</span><span data-i18n="id">Partner VC</span></div>
+                <p class="mt-2 text-white/65 leading-relaxed">
+                  <span data-i18n="en">Partners and principals leading venture strategy and portfolio oversight.</span>
+                  <span data-i18n="id">Partner dan principal yang memimpin strategi venture serta pengawasan portofolio.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="neo-card reveal rounded-2xl p-5">
+            <div class="flex items-start gap-3">
+              <div class="icon-chip"><i data-lucide="line-chart"></i></div>
+              <div>
+                <div class="font-bold text-white/90"><span data-i18n="en">Hedge Fund Managers</span><span data-i18n="id">Manajer Hedge Fund</span></div>
+                <p class="mt-2 text-white/65 leading-relaxed">
+                  <span data-i18n="en">Managers and CIOs focused on disciplined risk and allocation.</span>
+                  <span data-i18n="id">Manajer dan CIO yang fokus pada disiplin risiko dan alokasi.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="neo-card reveal rounded-2xl p-5">
+            <div class="flex items-start gap-3">
+              <div class="icon-chip"><i data-lucide="landmark"></i></div>
+              <div>
+                <div class="font-bold text-white/90"><span data-i18n="en">Family Office Principals</span><span data-i18n="id">Principal Family Office</span></div>
+                <p class="mt-2 text-white/65 leading-relaxed">
+                  <span data-i18n="en">Principals directing multi-generational capital and private allocations.</span>
+                  <span data-i18n="id">Principal yang mengelola modal lintas generasi dan alokasi private.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="neo-card reveal rounded-2xl p-5">
+            <div class="flex items-start gap-3">
+              <div class="icon-chip"><i data-lucide="globe"></i></div>
+              <div>
+                <div class="font-bold text-white/90"><span data-i18n="en">SWF Professionals</span><span data-i18n="id">Profesional SWF</span></div>
+                <p class="mt-2 text-white/65 leading-relaxed">
+                  <span data-i18n="en">Institutional allocators operating within governance-led mandates.</span>
+                  <span data-i18n="id">Allocator institusional dalam mandat berbasis tata kelola.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="neo-card reveal rounded-2xl p-5">
+            <div class="flex items-start gap-3">
+              <div class="icon-chip"><i data-lucide="handshake"></i></div>
+              <div>
+                <div class="font-bold text-white/90"><span data-i18n="en">Angel Investors</span><span data-i18n="id">Angel Investor</span></div>
+                <p class="mt-2 text-white/65 leading-relaxed">
+                  <span data-i18n="en">Experienced angels and operators investing with high-conviction theses.</span>
+                  <span data-i18n="id">Angel dan operator berpengalaman dengan tesis berkeyakinan tinggi.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="neo-card reveal rounded-2xl p-5">
+            <div class="flex items-start gap-3">
+              <div class="icon-chip"><i data-lucide="coins"></i></div>
+              <div>
+                <div class="font-bold text-white/90"><span data-i18n="en">Fund Managers</span><span data-i18n="id">Fund Manager</span></div>
+                <p class="mt-2 text-white/65 leading-relaxed">
+                  <span data-i18n="en">Managers building repeatable frameworks and measured execution.</span>
+                  <span data-i18n="id">Manajer yang membangun kerangka kerja repeatable dan eksekusi terukur.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- MEMBER EXPERIENCE -->
+    <section id="experience" class="border-y border-white/10 bg-white/[0.02] py-20">
+      <div class="mx-auto max-w-container px-4 sm:px-6">
+        <div class="reveal max-w-2xl">
+          <h2 class="text-white font-bold tracking-tight text-3xl inline-flex items-center gap-2">
+            <i data-lucide="layers"></i>
+            <span data-i18n="en">Member Experience</span><span data-i18n="id">Pengalaman Anggota</span>
+          </h2>
+          <p class="mt-4 text-white/70 leading-relaxed">
+            <span data-i18n="en">A focused environment for leaders who value signal over noise—built around trust, discretion, and meaningful long-term relationships.</span>
+            <span data-i18n="id">Lingkungan yang fokus untuk leader yang menghargai kualitas di atas kebisingan—dibangun atas kepercayaan, diskresi, dan relasi jangka panjang yang bermakna.</span>
+          </p>
+        </div>
+
+        <div class="mt-10 grid gap-3 md:grid-cols-2">
+          <div class="neo-card reveal rounded-2xl p-5 flex gap-3">
+            <div class="icon-chip"><i data-lucide="messages-square"></i></div>
+            <div>
+              <div class="font-bold text-white/90">
+                <span data-i18n="en">Strategic, off-record discussions</span><span data-i18n="id">Diskusi strategis, off-record</span>
+              </div>
+              <p class="mt-2 text-white/65 leading-relaxed">
+                <span data-i18n="en">Thoughtful dialogue designed for context, nuance, and decision support.</span>
+                <span data-i18n="id">Dialog bernilai untuk konteks, nuansa, dan dukungan pengambilan keputusan.</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="neo-card reveal rounded-2xl p-5 flex gap-3">
+            <div class="icon-chip"><i data-lucide="radar"></i></div>
+            <div>
+              <div class="font-bold text-white/90">
+                <span data-i18n="en">Curated insights and perspectives</span><span data-i18n="id">Insight dan perspektif terkurasi</span>
+              </div>
+              <p class="mt-2 text-white/65 leading-relaxed">
+                <span data-i18n="en">Select signals from experienced operators and institutional decision-makers.</span>
+                <span data-i18n="id">Sinyal terpilih dari operator berpengalaman dan pengambil keputusan institusional.</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="neo-card reveal rounded-2xl p-5 flex gap-3">
+            <div class="icon-chip"><i data-lucide="git-merge"></i></div>
+            <div>
+              <div class="font-bold text-white/90">
+                <span data-i18n="en">Selective collaboration and co-investment</span><span data-i18n="id">Kolaborasi selektif dan co-investment</span>
+              </div>
+              <p class="mt-2 text-white/65 leading-relaxed">
+                <span data-i18n="en">Opportunities emerge through alignment, not promotion or volume.</span>
+                <span data-i18n="id">Peluang muncul dari keselarasan, bukan promosi atau volume.</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="neo-card reveal rounded-2xl p-5 flex gap-3">
+            <div class="icon-chip"><i data-lucide="network"></i></div>
+            <div>
+              <div class="font-bold text-white/90">
+                <span data-i18n="en">Relationship-driven capital coordination</span><span data-i18n="id">Koordinasi modal berbasis relasi</span>
+              </div>
+              <p class="mt-2 text-white/65 leading-relaxed">
+                <span data-i18n="en">A private network built to support durable partnership and trust.</span>
+                <span data-i18n="id">Jaringan privat untuk mendukung kemitraan yang kuat dan kepercayaan.</span>
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- PRINCIPLES -->
+    <section id="principles" class="py-20">
+      <div class="mx-auto max-w-container px-4 sm:px-6">
+        <div class="reveal max-w-2xl">
+          <h2 class="text-white font-bold tracking-tight text-3xl inline-flex items-center gap-2">
+            <i data-lucide="shield"></i>
+            <span data-i18n="en">Principles</span><span data-i18n="id">Prinsip</span>
+          </h2>
+          <p class="mt-4 text-white/70 leading-relaxed">
+            <span data-i18n="en">VFC is guided by a small set of principles that protect the integrity of the community and its members.</span>
+            <span data-i18n="id">VFC dipandu oleh seperangkat prinsip yang menjaga integritas komunitas dan para anggotanya.</span>
+          </p>
+        </div>
+
+        <div class="mt-10 grid gap-3 md:grid-cols-3">
+          <div class="neo-card reveal rounded-2xl p-5">
+            <div class="flex items-start gap-3">
+              <div class="icon-chip"><i data-lucide="lock-keyhole"></i></div>
+              <div>
+                <div class="font-bold text-white/90"><span data-i18n="en">Discretion</span><span data-i18n="id">Diskresi</span></div>
+                <p class="mt-2 text-white/65 leading-relaxed">
+                  <span data-i18n="en">Confidentiality and respect for context are foundational to participation.</span>
+                  <span data-i18n="id">Kerahasiaan dan penghormatan terhadap konteks adalah fondasi partisipasi.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="neo-card reveal rounded-2xl p-5">
+            <div class="flex items-start gap-3">
+              <div class="icon-chip"><i data-lucide="badge"></i></div>
+              <div>
+                <div class="font-bold text-white/90"><span data-i18n="en">Trust</span><span data-i18n="id">Kepercayaan</span></div>
+                <p class="mt-2 text-white/65 leading-relaxed">
+                  <span data-i18n="en">Credibility is earned through consistency, integrity, and responsible conduct.</span>
+                  <span data-i18n="id">Kredibilitas dibangun melalui konsistensi, integritas, dan perilaku yang bertanggung jawab.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="neo-card reveal rounded-2xl p-5">
+            <div class="flex items-start gap-3">
+              <div class="icon-chip"><i data-lucide="infinity"></i></div>
+              <div>
+                <div class="font-bold text-white/90"><span data-i18n="en">Long-term value</span><span data-i18n="id">Nilai jangka panjang</span></div>
+                <p class="mt-2 text-white/65 leading-relaxed">
+                  <span data-i18n="en">We prioritize durable relationships and long-horizon decision-making.</span>
+                  <span data-i18n="id">Kami memprioritaskan relasi yang kuat dan pengambilan keputusan berjangka panjang.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- MEMBERSHIP -->
+    <section id="membership" class="border-y border-white/10 bg-white/[0.02] py-20">
+      <div class="mx-auto max-w-container px-4 sm:px-6">
+        <div class="grid gap-8 lg:grid-cols-12 items-start">
+          <div class="lg:col-span-6 reveal">
+            <h2 class="text-white font-bold tracking-tight text-3xl inline-flex items-center gap-2">
+              <i data-lucide="qr-code"></i>
+              <span data-i18n="en">Membership & Access</span><span data-i18n="id">Keanggotaan & Akses</span>
+            </h2>
+
+            <p class="mt-4 text-white/70 leading-relaxed">
+              <span data-i18n="en">Registration is reviewed. Access is invite-only. Submitting a registration form does not guarantee acceptance. We may request additional context to preserve the integrity, alignment, and trust of the community.</span>
+              <span data-i18n="id">Pendaftaran ditinjau. Akses bersifat invite-only. Mengirim formulir pendaftaran tidak menjamin penerimaan. Kami dapat meminta konteks tambahan untuk menjaga integritas, keselarasan, dan kepercayaan komunitas.</span>
+            </p>
+
+            <div class="mt-6">
+              <div class="text-sm font-semibold text-white/85 inline-flex items-center gap-2">
+                <i data-lucide="link-2"></i>
+                <span data-i18n="en">Registration link</span><span data-i18n="id">Tautan pendaftaran</span>
+              </div>
+
+              <div class="mt-2 flex flex-wrap items-center gap-2">
+                <a class="text-white/80 hover:text-white underline decoration-[rgba(110,230,255,.28)] hover:decoration-[rgba(170,140,255,.38)] underline-offset-4"
+                   href="https://s.id/VFC_Membership_Registration" target="_blank" rel="noopener noreferrer">
+                  https://s.id/VFC_Membership_Registration
+                </a>
+                <span class="text-xs text-white/55">
+                  <span data-i18n="en">Opens in a new tab</span><span data-i18n="id">Terbuka di tab baru</span>
+                </span>
+              </div>
+
+              <div class="mt-6 flex flex-wrap gap-2">
+                <a class="inline-flex items-center rounded-full px-5 py-3 text-sm font-semibold btn-premium"
+                   href="https://s.id/VFC_Membership_Registration" target="_blank" rel="noopener noreferrer">
+                  <i data-lucide="external-link" class="mr-2"></i>
+                  <span data-i18n="en">Open Registration Form</span><span data-i18n="id">Buka Form Pendaftaran</span>
+                </a>
+                <a class="inline-flex items-center rounded-full px-5 py-3 text-sm font-semibold btn-ghost" href="#contact">
+                  <i data-lucide="mail" class="mr-2"></i>
+                  <span data-i18n="en">Contact</span><span data-i18n="id">Kontak</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 reveal">
+            <div class="qr-frame">
+              <div class="relative z-10 flex items-center justify-between flex-wrap gap-2 mb-3">
+                <div class="text-[12px] font-extrabold tracking-[0.22em] uppercase text-white/80 inline-flex items-center gap-2">
+                  <i data-lucide="scan"></i>
+                  <span data-i18n="en">Scan to register</span><span data-i18n="id">Scan untuk daftar</span>
+                </div>
+                <div class="text-sm text-white/70 inline-flex items-center gap-2">
+                  <i data-lucide="smartphone"></i>
+                  <span data-i18n="en">Optimized for mobile and print</span><span data-i18n="id">Optimal untuk mobile & cetak</span>
+                </div>
+              </div>
+
+              <img src="./assets/vfc-qr.png" alt="VFC Membership Registration QR code" class="qr-img" />
+
+              <div class="relative z-10 mt-3 text-sm text-white/65 leading-relaxed inline-flex items-start gap-2">
+                <i data-lucide="info"></i>
+                <span data-i18n="en">Tip: For printed materials, ensure the QR code is at least 3–4 cm wide and not placed on heavy textures.</span>
+                <span data-i18n="id">Tip: Untuk materi cetak, pastikan QR code minimal 3–4 cm dan tidak ditempatkan di tekstur yang terlalu ramai.</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="py-16">
+      <div class="mx-auto max-w-container px-4 sm:px-6">
+        <div class="grid gap-8 lg:grid-cols-12 items-start">
+          <div class="lg:col-span-7 reveal">
+            <h2 class="text-white font-bold tracking-tight text-3xl inline-flex items-center gap-2">
+              <i data-lucide="mail"></i>
+              <span data-i18n="en">Contact</span><span data-i18n="id">Kontak</span>
+            </h2>
+
+            <p class="mt-4 text-white/70 leading-relaxed">
+              <span data-i18n="en">For membership-related inquiries, please reach out through official channels. Communications are handled with discretion.</span>
+              <span data-i18n="id">Untuk pertanyaan terkait keanggotaan, silakan hubungi melalui kanal resmi. Komunikasi ditangani secara diskret.</span>
+            </p>
+
+            <div class="neo-card rounded-2xl p-5 mt-6">
+              <div class="text-sm font-semibold text-white/85 inline-flex items-center gap-2">
+                <i data-lucide="at-sign"></i>
+                <span data-i18n="en">Email</span><span data-i18n="id">Email</span>
+              </div>
+
+              <div class="mt-2">
+                <a href="mailto:venturefoundersclub@gmail.com"
+                   class="text-white/80 hover:text-white underline decoration-[rgba(110,230,255,.26)] hover:decoration-[rgba(170,140,255,.34)] underline-offset-4">
+                  venturefoundersclub@gmail.com
+                </a>
+              </div>
+
+              <div class="mt-3 text-xs text-white/55 leading-relaxed">
+                <span data-i18n="en">For official correspondence and partnership inquiries, please use the email above.</span>
+                <span data-i18n="id">Untuk korespondensi resmi dan pertanyaan kemitraan, silakan gunakan email di atas.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 reveal">
+            <div class="neo-surface rounded-[26px] p-6 sm:p-8">
+              <div class="text-[12px] font-extrabold tracking-[0.22em] uppercase text-white/80 inline-flex items-center gap-2">
+                <i data-lucide="shield-check"></i>
+                <span data-i18n="en">Statement</span><span data-i18n="id">Pernyataan</span>
+              </div>
+
+              <div class="my-4 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+
+              <div class="text-[12px] font-semibold tracking-[0.18em] uppercase text-white/75 inline-flex items-center gap-2">
+                <i data-lucide="lock"></i>
+                <span data-i18n="en">Private | Confidential | Relationship-driven</span>
+                <span data-i18n="id">Privat | Rahasia | Berbasis Relasi</span>
+              </div>
+
+              <p class="mt-4 text-white/70 leading-relaxed text-sm">
+                <span data-i18n="en">VFC is built for leaders who value trust, discretion, and long-term alignment. Participation is subject to review and community principles.</span>
+                <span data-i18n="id">VFC dibangun untuk para pemimpin yang menghargai kepercayaan, diskresi, dan keselarasan jangka panjang. Partisipasi tunduk pada peninjauan dan prinsip komunitas.</span>
+              </p>
+              <div class="neo-card rounded-2xl p-5 mt-4">
+  <div class="text-sm font-semibold text-white/85 inline-flex items-center gap-2">
+    <i data-lucide="map-pin"></i>
+    <span data-i18n="en">Office Location</span>
+    <span data-i18n="id">Lokasi Kantor</span>
+  </div>
+
+  <p class="mt-2 text-sm text-white/60 leading-relaxed">
+    <span data-i18n="en">
+      Ruko Golden Boulevard, Blok S No.3, North Serpong, South Tangerang, Banten 15310
+    </span>
+    <span data-i18n="id">
+      Ruko Golden Boulevard, Blok S No.3, Serpong Utara, Tangerang Selatan, Banten 15310
+    </span>
+  </p>
+
+  <a
+    href="https://www.google.com/maps/place/Ruko+Golden+Boulevard/@-6.2755723,106.643425,2775m/data=!3m2!1e3!4b1!4m6!3m5!1s0x2e69fb1109c13419:0x5cc572dd42ad672a!8m2!3d-6.275594!4d106.6618791!16s%2Fg%2F11bbrgx66v?entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw%3D%3D"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="mt-4 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold
+           border border-cyan-400/40
+           bg-gradient-to-b from-cyan-400/20 to-cyan-400/5
+           text-cyan-100
+           shadow-[0_0_28px_rgba(34,211,238,0.25)]
+           hover:shadow-[0_0_42px_rgba(34,211,238,0.45)]
+           transition-all"
+  >
+    <i data-lucide="external-link"></i>
+    <span data-i18n="en">View on Google Maps</span>
+    <span data-i18n="id">Lihat di Google Maps</span>
+  </a>
+</div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-white/10 bg-black/20 py-10">
+      <div class="mx-auto max-w-container px-4 sm:px-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="text-sm text-white/60">
+            © <span id="year"></span> Venture Founders Club (VFC). All rights reserved.
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span class="text-[12px] font-semibold tracking-[0.14em] uppercase text-white/60 inline-flex items-center gap-2">
+              <i data-lucide="lock-keyhole"></i>
+              <span data-i18n="en">Private | Confidential | Relationship-driven</span>
+              <span data-i18n="id">Privat | Rahasia | Berbasis Relasi</span>
+            </span>
+            <span class="mx-2 opacity-30">|</span>
+            <img src="./assets/vfc-logo.png" alt="VFC logo (footer)" class="h-6 w-auto opacity-90" />
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    lucide.createIcons();
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Mobile menu toggle
+    const btn = document.getElementById('menuBtn');
+    const panel = document.getElementById('mobileMenu');
+    const setExpanded = (isOpen) => btn?.setAttribute('aria-expanded', String(isOpen));
+    btn?.addEventListener('click', () => {
+      const isOpen = !panel.classList.contains('hidden');
+      panel.classList.toggle('hidden');
+      setExpanded(!isOpen);
+    });
+    document.querySelectorAll('#mobileMenu a').forEach(a => {
+      a.addEventListener('click', () => {
+        panel.classList.add('hidden');
+        setExpanded(false);
+      });
+    });
+
+    // Reveal on scroll
+    const els = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('is-visible');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    els.forEach(el => io.observe(el));
+
+    // Language handling
+    const htmlEl = document.documentElement;
+    const langEnBtn = document.getElementById('langEn');
+    const langIdBtn = document.getElementById('langId');
+    const langToggleMobile = document.getElementById('langToggleMobile');
+
+    const applyLang = (lang) => {
+      htmlEl.setAttribute('data-lang', lang);
+      htmlEl.setAttribute('lang', lang === 'id' ? 'id' : 'en');
+      try { localStorage.setItem('vfc_lang', lang); } catch(e) {}
+      langEnBtn?.setAttribute('aria-pressed', String(lang === 'en'));
+      langIdBtn?.setAttribute('aria-pressed', String(lang === 'id'));
+      langToggleMobile?.setAttribute('aria-pressed', String(lang === 'id'));
+    };
+    const getSavedLang = () => {
+      try { return localStorage.getItem('vfc_lang'); } catch(e) { return null; }
+    };
+    const saved = getSavedLang();
+    const initial = (saved === 'id' || saved === 'en') ? saved : 'en';
+    applyLang(initial);
+
+    langEnBtn?.addEventListener('click', () => applyLang('en'));
+    langIdBtn?.addEventListener('click', () => applyLang('id'));
+    langToggleMobile?.addEventListener('click', () => {
+      const cur = htmlEl.getAttribute('data-lang') || 'en';
+      applyLang(cur === 'en' ? 'id' : 'en');
+    });
+  </script>
+</body>
+</html>
